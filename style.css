@@ -364,6 +364,12 @@ body.in-settings #settings { transform: none; }
   border: 1px solid var(--line); border-radius: var(--r);
   background: var(--control); color: var(--ink);
 }
+.sync-key-field { display: grid; grid-template-columns: minmax(0, 1fr) 68px; gap: 8px; }
+.sync-key-field button {
+  min-height: 44px; border: 1px solid var(--line); border-radius: var(--r);
+  background: var(--raised); color: var(--ink); font: inherit;
+}
+.sync-key-hint { margin: -4px 2px 0; }
 .faq-item summary { list-style: none; padding: 15px 16px; cursor: pointer; }
 .faq-item summary::-webkit-details-marker { display: none; }
 .faq-item p { margin: 0; padding: 0 16px 16px; color: var(--muted); font-size: 14px; line-height: 1.6; }

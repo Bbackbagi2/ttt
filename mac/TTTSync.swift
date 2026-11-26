@@ -194,7 +194,7 @@ final class SyncAppDelegate: NSObject, NSApplicationDelegate {
         guard let pairingKey else { return }
         let alert = NSAlert()
         alert.messageText = "TTT 연결 키"
-        alert.informativeText = "이 키를 폰과 맥의 TTT 웹앱 설정에 입력하세요. 다른 사람에게 보내지 마세요."
+        alert.informativeText = "키에 하이픈이 없어도 정상입니다. 표시된 값 전체를 폰과 맥의 TTT 웹앱에 입력하세요. 다른 사람에게 보내지 마세요."
         let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 420, height: 24))
         field.stringValue = pairingKey
         field.isEditable = false

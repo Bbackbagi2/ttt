@@ -392,6 +392,15 @@ function closeSettings() {
 function wireSettings() {
   $('sync-address').value = localStorage.getItem('ttt-sync-address') || '';
   $('sync-key').value = localStorage.getItem('ttt-sync-key') || '';
+  $('sync-key-toggle').addEventListener('click', () => {
+    const field = $('sync-key');
+    const button = $('sync-key-toggle');
+    const visible = field.type === 'password';
+    field.type = visible ? 'text' : 'password';
+    button.textContent = visible ? '숨기기' : '보기';
+    button.setAttribute('aria-label', visible ? '연결 키 숨기기' : '연결 키 보기');
+    button.setAttribute('aria-pressed', String(visible));
+  });
   $('sync-now').addEventListener('click', async () => {
     const address = $('sync-address').value.trim();
     const key = $('sync-key').value.trim();
