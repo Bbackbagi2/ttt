@@ -358,6 +358,12 @@ body.in-settings #settings { transform: none; }
 .list-row + .list-row, .faq-item + .faq-item { border-top: 1px solid var(--line); }
 .list-row .chev { color: var(--faint); }
 .list-row input[type=checkbox] { width: 44px; height: 26px; margin: 0; accent-color: var(--primary); }
+.sync-fields { display: grid; gap: 10px; padding: 12px 4px 20px; }
+.sync-fields input {
+  width: 100%; min-height: 44px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: var(--r);
+  background: var(--control); color: var(--ink);
+}
 .faq-item summary { list-style: none; padding: 15px 16px; cursor: pointer; }
 .faq-item summary::-webkit-details-marker { display: none; }
 .faq-item p { margin: 0; padding: 0 16px 16px; color: var(--muted); font-size: 14px; line-height: 1.6; }

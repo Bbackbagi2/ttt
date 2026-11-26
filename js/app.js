@@ -1,5 +1,6 @@
 import { init, render, language, layouts, preparePhoto, normalize, nudge, locate, windowFrame, memoryStats } from './render.js?v=14';
-import * as store from './store.js?v=10';
+import * as store from './store.js?v=11';
+import { syncDrafts } from './sync.js?v=1';
 
 const $ = id => document.getElementById(id);
 const CAPTION_LIMIT = 2200;
@@ -246,7 +247,7 @@ const FAQ = [
   ['창(Window)은 무엇인가요?',
     '표지 벽에 낸 김 서린 유리 타일입니다. 다음 장(본문 첫 사진)의 같은 자리가 비쳐 보여, 표지를 넘기면 사진이 이어집니다.\n유리는 Tile과 Block 중에서 고릅니다.'],
   ['초안은 어디에 저장되나요?',
-    `초안은 최대 ${store.LIMIT}개까지 이 기기의 이 앱 안에만 저장되고, 서버나 iCloud로 보내지 않습니다. 사진 원본은 사진 앱에 그대로 있습니다.\n지운 초안은 휴지통에 ${store.TRASH_DAYS}일 동안 보관된 뒤 자동으로 삭제됩니다.\n홈 화면 앱과 Safari 탭은 초안을 따로 보관하고, 홈 화면 앱을 지우면 초안도 함께 지워질 수 있습니다.`],
+    `초안은 최대 ${store.LIMIT}개까지 이 기기의 이 앱 안에 저장됩니다. 설정에서 맥과 동기화를 누르면 제목·캡션·사진 사본이 맥에도 저장됩니다. 사진 원본은 사진 앱에 그대로 있습니다.\n지운 초안은 휴지통에 ${store.TRASH_DAYS}일 동안 보관된 뒤 자동으로 삭제됩니다.\n홈 화면 앱과 Safari 탭은 초안을 따로 보관합니다. 각각 동기화할 수 있습니다.`],
 ];
 
 function settingsView(view) {
@@ -389,6 +390,29 @@ function closeSettings() {
 }
 
 function wireSettings() {
+  $('sync-address').value = localStorage.getItem('ttt-sync-address') || '';
+  $('sync-key').value = localStorage.getItem('ttt-sync-key') || '';
+  $('sync-now').addEventListener('click', async () => {
+    const address = $('sync-address').value.trim();
+    const key = $('sync-key').value.trim();
+    const button = $('sync-now');
+    button.disabled = true;
+    $('sync-status').textContent = '동기화하는 중…';
+    try {
+      const result = await syncDrafts(address, key);
+      localStorage.setItem('ttt-sync-address', address);
+      localStorage.setItem('ttt-sync-key', key);
+      $('sync-status').textContent = `초안 ${result.count}개를 맞췄습니다` +
+        (result.conflicts ? ` · 충돌 사본 ${result.conflicts}개` : '');
+      renderHome();
+    } catch (error) {
+      $('sync-status').textContent = error instanceof TypeError
+        ? '맥 주소·인증서·같은 와이파이 연결을 확인해 주세요.'
+        : error.message || '동기화하지 못했습니다.';
+    } finally {
+      button.disabled = false;
+    }
+  });
   $('open-settings').addEventListener('click', openSettings);
   $('settings-back').addEventListener('click', () => {
     if (window.history.state?.settings) window.history.back();

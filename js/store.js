@@ -104,6 +104,30 @@ export async function listTrash() {
   return (await all(TRASH)).sort((a, b) => b.deleted - a.deleted);
 }
 
+// A sync snapshot includes photos as Blobs and the recoverable trash.
+export async function syncSnapshot() {
+  const [drafts, trash] = await Promise.all([list(), listTrash()]);
+  return [...drafts, ...trash];
+}
+
+// Apply a complete, validated snapshot in one transaction.
+export async function applySyncSnapshot(items) {
+  if (items.filter(item => !item.deleted).length > LIMIT) {
+    throw new Error(`초안이 ${LIMIT}개를 넘습니다. 먼저 한쪽에서 정리해 주세요.`);
+  }
+  const db = await open();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction([STORE, TRASH], 'readwrite');
+    const drafts = tx.objectStore(STORE), trash = tx.objectStore(TRASH);
+    drafts.clear();
+    trash.clear();
+    for (const item of items) (item.deleted ? trash : drafts).put(item);
+    tx.oncomplete = () => { db.close(); resolve(); };
+    tx.onerror = () => { db.close(); reject(tx.error); };
+    tx.onabort = () => { db.close(); reject(tx.error || new Error('동기화 저장이 취소되었습니다')); };
+  });
+}
+
 export const purge = id => both((_, bin) => { bin.delete(id); });
 export const emptyTrash = () => both((_, bin) => { bin.clear(); });
 
