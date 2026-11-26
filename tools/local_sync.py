@@ -92,7 +92,6 @@ class Handler(BaseHTTPRequestHandler):
         self.cors()
         self.send_header("Access-Control-Allow-Methods", "GET, PUT, OPTIONS")
         self.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type, If-Match")
-        self.send_header("Access-Control-Allow-Private-Network", "true")
         self.send_header("Access-Control-Max-Age", "600")
         self.end_headers()
 

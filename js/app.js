@@ -407,7 +407,7 @@ function wireSettings() {
       renderHome();
     } catch (error) {
       $('sync-status').textContent = error instanceof TypeError
-        ? '맥 주소·인증서·같은 와이파이 연결을 확인해 주세요.'
+        ? '맥 주소·인증서·같은 와이파이·로컬 네트워크 권한을 확인해 주세요.'
         : error.message || '동기화하지 못했습니다.';
     } finally {
       button.disabled = false;
