@@ -6,8 +6,8 @@
   <key>CFBundleIdentifier</key><string>com.ttt.local-sync</string>
   <key>CFBundleExecutable</key><string>TTTSync</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>1.0</string>
-  <key>CFBundleVersion</key><string>1</string>
+  <key>CFBundleShortVersionString</key><string>1.0.1</string>
+  <key>CFBundleVersion</key><string>2</string>
   <key>LSMinimumSystemVersion</key><string>13.0</string>
   <key>LSUIElement</key><true/>
   <key>NSLocalNetworkUsageDescription</key><string>같은 와이파이에 연결된 iPhone과 TTT 초안을 동기화합니다.</string>

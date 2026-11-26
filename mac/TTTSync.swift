@@ -8,7 +8,8 @@ final class SyncAppDelegate: NSObject, NSApplicationDelegate {
     private let startItem = NSMenuItem(title: "동기화 서버 켜기", action: #selector(startServer), keyEquivalent: "")
     private let stopItem = NSMenuItem(title: "동기화 서버 끄기", action: #selector(stopServer), keyEquivalent: "")
     private let addressItem = NSMenuItem(title: "주소 복사", action: #selector(copyAddress), keyEquivalent: "")
-    private let keyItem = NSMenuItem(title: "연결 키 보기·복사…", action: #selector(showKey), keyEquivalent: "")
+    private let keyItem = NSMenuItem(title: "연결 키 복사", action: #selector(copyKey), keyEquivalent: "")
+    private let viewKeyItem = NSMenuItem(title: "연결 키 보기…", action: #selector(showKey), keyEquivalent: "")
     private let certificateItem = NSMenuItem(title: "인증서 파일 보기", action: #selector(showCertificate), keyEquivalent: "")
 
     private var server: Process?
@@ -34,7 +35,7 @@ final class SyncAppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(heading)
         menu.addItem(stateItem)
         menu.addItem(.separator())
-        for item in [startItem, stopItem, addressItem, keyItem, certificateItem] {
+        for item in [startItem, stopItem, addressItem, keyItem, viewKeyItem, certificateItem] {
             item.target = self
             menu.addItem(item)
         }
@@ -69,6 +70,7 @@ final class SyncAppDelegate: NSObject, NSApplicationDelegate {
         addressItem.title = address.map { "주소 복사: \($0)" } ?? "주소 복사"
         addressItem.isEnabled = running && address != nil
         keyItem.isEnabled = running && pairingKey != nil
+        viewKeyItem.isEnabled = running && pairingKey != nil
         certificateItem.isEnabled = certificate != nil
     }
 
@@ -179,16 +181,30 @@ final class SyncAppDelegate: NSObject, NSApplicationDelegate {
         NSPasteboard.general.setString(address, forType: .string)
     }
 
+    @objc private func copyKey() {
+        guard let pairingKey else { return }
+        NSPasteboard.general.clearContents()
+        let copied = NSPasteboard.general.setString(pairingKey, forType: .string)
+        if !copied || NSPasteboard.general.string(forType: .string) != pairingKey {
+            showAlert(title: "연결 키를 복사하지 못했습니다", message: "‘연결 키 보기…’에서 키를 직접 선택해 복사해 주세요.")
+        }
+    }
+
     @objc private func showKey() {
         guard let pairingKey else { return }
         let alert = NSAlert()
         alert.messageText = "TTT 연결 키"
-        alert.informativeText = "이 키를 폰과 맥의 TTT 웹앱 설정에 입력하세요. 다른 사람에게 보내지 마세요.\n\n\(pairingKey)"
+        alert.informativeText = "이 키를 폰과 맥의 TTT 웹앱 설정에 입력하세요. 다른 사람에게 보내지 마세요."
+        let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 420, height: 24))
+        field.stringValue = pairingKey
+        field.isEditable = false
+        field.isSelectable = true
+        field.font = .monospacedSystemFont(ofSize: 12, weight: .regular)
+        alert.accessoryView = field
         alert.addButton(withTitle: "키 복사")
         alert.addButton(withTitle: "닫기")
         if alert.runModal() == .alertFirstButtonReturn {
-            NSPasteboard.general.clearContents()
-            NSPasteboard.general.setString(pairingKey, forType: .string)
+            copyKey()
         }
     }
 
