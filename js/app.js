@@ -54,6 +54,9 @@ function fitHeight() {
   // The layout viewport, not the visual one: the keyboard shrinks the visual viewport, and
   // following it made the tab bar ride up with the keyboard. While typing, keep the last size.
   if (typing() && fitHeight.last) return;
+  // A browser pinch can fire resize without changing the physical screen. Keep the editor
+  // geometry steady until the page returns to its normal scale.
+  if (vv && vv.scale > 1.01 && fitHeight.last) return;
   const top = 0;
   const h = Math.round(window.innerHeight);
   const reference = short === REFERENCE.width && long === REFERENCE.height;
@@ -255,6 +258,8 @@ function settingsView(view) {
   $('settings-help').hidden = view !== 'help';
   $('settings-trash').hidden = view !== 'trash';
   $('settings-title').textContent = { help: '자주 묻는 질문', trash: '휴지통' }[view] || 'Settings';
+  $('settings-back-label').textContent = view === 'main' ? '초안' : '설정';
+  $('settings-back').setAttribute('aria-label', view === 'main' ? '초안 목록으로' : '설정으로');
   if (view === 'trash') renderTrash();
   if (view === 'main') store.listTrash().then(t => { $('trash-count').textContent = t.length || ''; });
   $('settings').querySelector('.page-body').scrollTop = 0;
@@ -1589,6 +1594,7 @@ function showTab(name, { glide = true } = {}) {
   const from = tabIndex(currentTab), to = tabIndex(name);
   const changed = name !== currentTab;
   currentTab = name;
+  $('tab-position').textContent = `${({ cover: 'Cover', title: 'Title', photos: 'Photos', caption: 'Caption', export: 'Export' })[name]} · ${to + 1}/5`;
   for (const b of $('tabs').querySelectorAll('button')) b.classList.toggle('on', b.dataset.tab === name);
   for (const p of document.querySelectorAll('[data-panel]')) {
     p.hidden = p.dataset.panel !== name;
