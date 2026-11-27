@@ -153,7 +153,7 @@ function pushNav(state) { if (!standaloneApp()) window.history.pushState(state, 
 // Kept on this device only. New options go in DEFAULTS and get a row on the settings page.
 
 const SETTINGS_KEY = 'ttt-settings';
-const DEFAULTS = { haptics: true, dev: false, beginner: false, toured: {} };
+const DEFAULTS = { dev: false, beginner: false, toured: {} };
 let settings = { ...DEFAULTS };
 try { Object.assign(settings, JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {}); } catch (_) { /* first run */ }
 // Beginner mode shows the on-screen help (elements marked .guide) and a guide tour per screen.
@@ -229,7 +229,7 @@ function maybeTour(name) {
     settings.toured = { ...settings.toured, [name]: true };
     saveSettings();
   };
-  $('coach-next').onclick = () => { tick(); if (++i < steps.length) place(); else finish(); };
+  $('coach-next').onclick = () => { if (++i < steps.length) place(); else finish(); };
   $('coach-skip').onclick = finish;
   $('coach').hidden = false;
   place();
@@ -300,7 +300,6 @@ async function renderTrash() {
 }
 
 function renderSettings() {
-  $('opt-haptics').checked = settings.haptics;
   $('opt-beginner').checked = settings.beginner;
   $('opt-dev').checked = settings.dev;
   $('dev-info').hidden = !settings.dev;
@@ -441,7 +440,6 @@ function wireSettings() {
     settingsView('help');
     pushNav({ settings: 'help' });
   });
-  $('opt-haptics').addEventListener('change', e => { settings.haptics = e.target.checked; saveSettings(); });
   $('opt-beginner').addEventListener('change', e => {
     settings.beginner = e.target.checked;
     if (settings.beginner) settings.toured = {};   // turning it on replays the guide tours
@@ -476,7 +474,7 @@ function onLongPress(el, fn) {
   const cancel = () => clearTimeout(timer);
   el.addEventListener('pointerdown', e => {
     x = e.clientX; y = e.clientY;
-    timer = setTimeout(() => { tick(); fn(); }, 480);
+    timer = setTimeout(fn, 480);
   });
   el.addEventListener('pointermove', e => { if (Math.hypot(e.clientX - x, e.clientY - y) > 10) cancel(); });
   ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => el.addEventListener(t, cancel));
@@ -1261,8 +1259,8 @@ function wireDrag() {
 
 // ---------------------------------------------------------------- tab slider
 // The tab bar is a slider: a pill glides between the tabs on a spring, and a finger dragged
-// across the bar pulls the pill like a magnet toward the nearest tab, ticking (iOS haptic) and
-// switching as it crosses from one tab to the next.
+// across the bar pulls the pill like a magnet toward the nearest tab, switching as it crosses
+// from one tab to the next.
 
 const tabButtons = () => [...$('tabs').querySelectorAll('button')];
 const tabIndex = name => tabButtons().findIndex(b => b.dataset.tab === name);
@@ -1302,26 +1300,6 @@ function springPill(i, instant = false) {
   } else if (!pill.raf) pill.raf = requestAnimationFrame(stepPill);
 }
 
-// iOS gives Safari no vibration API, but toggling a native switch control plays the system
-// haptic tick (iOS 18 and later). A fresh, undisplayed switch is clicked for each tick. iOS only
-// plays it inside a user action (a tap or the lift of a finger), not while a finger is moving, so
-// a drag across the tab bar ticks once when it lets go.
-function tick() {
-  if (!settings.haptics) return;
-  try {
-    const label = document.createElement('label');
-    label.setAttribute('aria-hidden', 'true');
-    label.style.display = 'none';
-    const input = document.createElement('input');
-    input.type = 'checkbox';
-    input.setAttribute('switch', '');
-    label.append(input);
-    document.head.append(label);
-    label.click();
-    label.remove();
-  } catch (_) { /* no haptics here */ }
-}
-
 function wireTabSlider() {
   const bar = $('tabs');
   let drag = null;
@@ -1349,20 +1327,17 @@ function wireTabSlider() {
     curveBar(true);
     if (near.i !== drag.i) {
       drag.i = near.i;
-      drag.moved = true;
-      tick();                     // plays where the browser allows it mid-gesture; iOS waits for the lift
       showTab(tabButtons()[near.i].dataset.tab, { glide: false });
     }
   });
   const end = e => {
     if (!drag || e.pointerId !== drag.id) return;
-    const was = drag.on, moved = drag.moved;
+    const was = drag.on;
     drag = null;
     if (was) {
       curveBar(false);
       pill.v = 0;
       springPill(tabIndex(currentTab));
-      if (moved) tick();          // the lift is a user action, so iOS plays this one
     }
   };
   bar.addEventListener('pointerup', end);
@@ -1512,7 +1487,6 @@ function wireArc() {
       target = Math.round(arc.pos + Math.max(-3, Math.min(3, d.v * .18)));
     }
     d = null;
-    tick();
     arc.v = 0;
     arc.target = target;
     springTo(arc, paintArc);
@@ -1543,7 +1517,7 @@ function wireKnob() {
   $('knob-tabs').replaceChildren(...tabButtons().map((b, i) => {
     const t = document.createElement('button');
     t.append(b.querySelector('svg').cloneNode(true), document.createTextNode(tabLabel(b)));
-    t.addEventListener('click', () => { tick(); knobTo(i); driveTo(i); });
+    t.addEventListener('click', () => { knobTo(i); driveTo(i); });
     return t;
   }));
   const el = $('knob');
@@ -1575,7 +1549,6 @@ function wireKnob() {
     // A tap (no real turn) steps to the next tab; one full turn goes through all five.
     const target = Math.abs(d.turned) < 10 ? Math.round(d.pos0) + 1 : Math.round(knob.pos);
     d = null;
-    tick();
     knob.target = target;
     springTo(knob, paintKnob, 220, 26);
     driveTo(wrap(target, n));
@@ -1719,7 +1692,6 @@ function wire() {
   $('tabs').addEventListener('click', e => {
     const b = e.target.closest('button');
     if (!b) return;
-    if (b.dataset.tab !== currentTab) tick();
     showTab(b.dataset.tab);
   });
   wireTabSlider();
